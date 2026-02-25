@@ -1,0 +1,59 @@
+{
+  "_comment": "Diccionario de provincias andaluzas con metadatos",
+  "04": {
+    "nombre": "Almería",
+    "capital": "Almería",
+    "num_municipios": 102,
+    "superficie_km2": 8775,
+    "region_nuts": "ES611"
+  },
+  "11": {
+    "nombre": "Cádiz",
+    "capital": "Cádiz",
+    "num_municipios": 44,
+    "superficie_km2": 7436,
+    "region_nuts": "ES612"
+  },
+  "14": {
+    "nombre": "Córdoba",
+    "capital": "Córdoba",
+    "num_municipios": 75,
+    "superficie_km2": 13771,
+    "region_nuts": "ES613"
+  },
+  "18": {
+    "nombre": "Granada",
+    "capital": "Granada",
+    "num_municipios": 168,
+    "superficie_km2": 12531,
+    "region_nuts": "ES614"
+  },
+  "21": {
+    "nombre": "Huelva",
+    "capital": "Huelva",
+    "num_municipios": 79,
+    "superficie_km2": 10128,
+    "region_nuts": "ES615"
+  },
+  "23": {
+    "nombre": "Jaén",
+    "capital": "Jaén",
+    "num_municipios": 97,
+    "superficie_km2": 13496,
+    "region_nuts": "ES616"
+  },
+  "29": {
+    "nombre": "Málaga",
+    "capital": "Málaga",
+    "num_municipios": 103,
+    "superficie_km2": 7308,
+    "region_nuts": "ES617"
+  },
+  "41": {
+    "nombre": "Sevilla",
+    "capital": "Sevilla",
+    "num_municipios": 105,
+    "superficie_km2": 14036,
+    "region_nuts": "ES618"
+  }
+}

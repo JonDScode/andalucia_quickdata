@@ -1,0 +1,102 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "andalucia-quickdata"
+version = "0.1.0"
+authors = [
+  { name = "Estudiantes Escuela Digital", email = "info@escuela.com" },
+]
+description = "Acceso ágil a datos espaciales y estadísticos de Andalucía (DERA / SIMA)"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+keywords = [
+  "andalucia", "gis", "geodata", "wfs", "dera", "sima",
+  "cartografia", "junta-de-andalucia", "open-data"
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Education",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: GIS",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+]
+dependencies = [
+  "geopandas>=0.13.0",
+  "pyogrio>=0.6.0",          # motor rápido para lectura de WFS/GeoPackage
+  "requests>=2.28.0",
+  "pandas>=1.5.0",
+  "folium>=0.14.0",
+  "branca>=0.6.0",           # escalas de color para folium
+  "plotly>=5.13.0",
+  "pyarrow>=12.0.0",         # backend parquet para el caché
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7.4",
+  "pytest-cov>=4.1",
+  "responses>=0.23",   # mock de requests en tests
+  "black>=23.0",
+  "ruff>=0.1.0",
+  "mypy>=1.4",
+  "pre-commit>=3.3",
+]
+docs = [
+  "mkdocs>=1.5",
+  "mkdocs-material>=9.1",
+  "mkdocstrings[python]>=0.22",
+]
+
+[project.urls]
+Homepage      = "https://github.com/escuela-digital/andalucia-quickdata"
+Documentation = "https://escuela-digital.github.io/andalucia-quickdata"
+Repository    = "https://github.com/escuela-digital/andalucia-quickdata"
+"Bug Tracker" = "https://github.com/escuela-digital/andalucia-quickdata/issues"
+
+# ---------------------------------------------------------------------------
+# Setuptools — descubrimiento automático del paquete en src/
+# ---------------------------------------------------------------------------
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# ---------------------------------------------------------------------------
+# Ruff — linter/formateador
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length    = 99
+target-version = "py39"
+select = [
+  "E",   # pycodestyle errors
+  "W",   # pycodestyle warnings
+  "F",   # pyflakes
+  "I",   # isort
+  "UP",  # pyupgrade
+]
+ignore = ["E501"]
+
+# ---------------------------------------------------------------------------
+# Pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths    = ["tests"]
+addopts      = "-v --tb=short"
+log_cli      = true
+log_cli_level = "INFO"
+
+# ---------------------------------------------------------------------------
+# Mypy
+# ---------------------------------------------------------------------------
+[tool.mypy]
+python_version         = "3.9"
+warn_return_any        = true
+warn_unused_configs    = true
+ignore_missing_imports = true   # necesario por geopandas/folium
