@@ -16,10 +16,10 @@ WFS_BASE_URL = (
     "institutodeestadisticaycartografia/geoserver-ieca/wfs"
 )
 
-# SIMA base URL para descarga de indicadores en CSV
-SIMA_BASE_URL = (
+# SIMA URL para fichas HTML municipales
+SIMA_FICHA_URL = (
     "https://www.juntadeandalucia.es/"
-    "institutodeestadisticaycartografia/sima/datos/"
+    "institutodeestadisticaycartografia/sima/ficha.htm"
 )
 
 # Portal de Datos Abiertos de la Junta (CKAN)
@@ -101,15 +101,20 @@ CAPAS_DESCRIPCION: dict[str, str] = {
 # ---------------------------------------------------------------------------
 # INDICADORES SIMA
 # ---------------------------------------------------------------------------
-# Formato: { alias : (dataset_id, columna_valor, descripcion) }
+# Fuente: fichas HTML municipales del SIMA (ficha.htm?mun=XXXXX)
+# Los CSVs masivos (/sima/datos/*.csv) fueron retirados en 2024.
+#
+# Formato: { alias : (tabla_html_summary, columna_valor, descripcion) }
+# La columna_valor es el nombre que tendrá la columna numérica en el DataFrame.
 INDICADORES_SIMA: dict[str, tuple[str, str, str]] = {
-    "poblacion_total":  ("padron_municipios",   "total",        "Población total (Padrón Municipal)"),
-    "renta_media":      ("renta_municipal",      "renta_media",  "Renta neta media por persona (€)"),
-    "tasa_paro":        ("paro_registrado",      "tasa_paro",    "Tasa de paro registrado (%)"),
-    "num_empresas":     ("directorio_empresas",  "total",        "Número de empresas activas"),
-    "num_vehiculos":    ("parque_vehiculos",      "total",        "Parque de vehículos matriculados"),
-    "superficie_km2":   ("municipios_superficie","superficie",   "Superficie municipal (km²)"),
-    "pib_per_capita":   ("contabilidad_regional","pib_pc",       "PIB per cápita (€)"),
+    "poblacion_total":    ("Población",  "poblacion_total",    "Población total (Padrón Municipal 2025)"),
+    "superficie_km2":     ("Territorio", "superficie_km2",     "Extensión superficial (km²)"),
+    "num_extranjeros":    ("Población2", "num_extranjeros",    "Número de extranjeros residentes"),
+    "num_empresas":       ("Economía",   "num_empresas",       "Total de establecimientos empresariales"),
+    "paro_registrado":    ("Economía",   "paro_registrado",    "Paro registrado (número de personas)"),
+    "renta_media":        ("Economía",   "renta_media",        "Renta neta media por persona (€)"),
+    "centros_primaria":   ("Sociedad",   "centros_primaria",   "Centros de Primaria (número)"),
+    "centros_salud_n":    ("Sanidad",    "centros_salud_n",    "Centros de salud (número)"),
 }
 
 # ---------------------------------------------------------------------------

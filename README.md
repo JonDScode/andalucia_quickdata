@@ -2,40 +2,53 @@
 
 > **Acceso ágil a datos espaciales y estadísticos de Andalucía en 3 líneas de Python.**
 
-[![PyPI version](https://badge.fury.io/py/andalucia-quickdata.svg)](https://badge.fury.io/py/andalucia-quickdata)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Tests](https://github.com/escuela-digital/andalucia-quickdata/actions/workflows/tests.yml/badge.svg)](https://github.com/escuela-digital/andalucia-quickdata/actions)
 
-Librería Python que simplifica el acceso a:
+## ¿Qué es este proyecto?
+
+`andalucia-quickdata` es una librería Python que simplifica el acceso a datos geográficos y estadísticos públicos de Andalucía. Con una sola llamada puedes descargar un mapa de municipios, obtener estadísticas del SIMA y generar una visualización interactiva, sin necesidad de conocer los detalles técnicos de los servicios WFS o el scraping de fichas HTML.
+
+Combina dos fuentes de datos oficiales de la Junta de Andalucía:
 
 | Fuente | Qué ofrece |
 |--------|-----------|
-| **DERA** (Junta de Andalucía) | Mapas vectoriales: municipios, hospitales, colegios, carreteras, parques naturales… |
-| **SIMA** (IECA) | Estadísticas tabulares: renta, paro, empresas, vehículos… por municipio |
+| **DERA** (Junta de Andalucía) | Mapas vectoriales WFS: municipios, hospitales, colegios, carreteras, parques naturales… |
+| **SIMA** (IECA) | Estadísticas tabulares por municipio: población, paro, empresas, superficie… |
+
+## Estado del proyecto — ⚠️ No publicado en PyPI
+
+**Esta librería no está en PyPI.** Es un proyecto de demostración creado como punto de partida para que estudiantes lo entiendan, amplíen y publiquen por su cuenta.
+
+Para probarlo en local, el repositorio incluye un notebook interactivo en `docs/demo_andalucia_quickdata.ipynb` que cubre todos los módulos con ejemplos reales y fallbacks offline para cuando los servicios de la Junta no estén disponibles. Es el punto de entrada recomendado tanto para el mentor como para los estudiantes.
+
+> **Flujo habitual:** clonas el repo → instalas en modo editable (`uv pip install -e ".[dev]"`) → abres el notebook en VS Code con el kernel `Python (andalucia-quickdata)` → ejecutas celda a celda.  
+> No es necesario publicar nada ni tener conexión permanente a internet.
 
 ---
 
 ## 🚀 Instalación
 
-### Desde PyPI (usuario final)
+### En local (modo editable — recomendado para desarrollo)
 
-```bash
-pip install andalucia-quickdata
+```powershell
+# Desde la raíz del proyecto
+uv pip install -e ".[dev]"
+
+
+# Registrar el entorno como kernel de Jupyter
+uv run python -m ipykernel install --user --name andalucia-quickdata --display-name "Python (andalucia-quickdata)"
 ```
 
-O con `uv` (recomendado, mucho más rápido):
+### En Google Colab
 
-```bash
-uv pip install andalucia-quickdata
-```
-
-### Dependencias opcionales para mapas interactivos
-
-```bash
-pip install folium branca plotly
-# o con uv:
-uv pip install folium branca plotly
+```python
+# Sube el ZIP del proyecto a Colab y ejecuta:
+import zipfile, subprocess, sys
+with zipfile.ZipFile("/content/andalucia_quickdata.zip", "r") as z:
+    z.extractall("/content/")
+subprocess.run([sys.executable, "-m", "pip", "install", "-q",
+                "/content/andalucia_quickdata"], check=True)
 ```
 
 ---
@@ -45,16 +58,16 @@ uv pip install folium branca plotly
 ```python
 import andalucia_quickdata as aqd
 
-# 1. Obtener el mapa de municipios de Málaga
+# 1. Mapa de municipios de Málaga (datos WFS del IECA)
 mapa = aqd.get_map('municipios', provincia='Malaga')
 
-# 2. Obtener datos de renta media del SIMA
-stats = aqd.get_stats('renta_media', provincia='Malaga')
+# 2. Estadísticas de población del SIMA
+stats = aqd.get_stats('poblacion_total', provincia='Malaga')
 
-# 3. Visualización coroplética interactiva
+# 3. Mapa coroplético interactivo
 merged = aqd.merge_geo_stats(mapa, stats)
-aqd.plot_choropleth(merged, column='renta_media',
-                    title='Renta media por municipio — Málaga')
+aqd.plot_choropleth(merged, column='poblacion_total',
+                    title='Población por municipio — Málaga')
 ```
 
 ---
@@ -62,6 +75,8 @@ aqd.plot_choropleth(merged, column='renta_media',
 ## 📦 Módulos
 
 ### `geo` — Datos geoespaciales (DERA / WFS)
+
+Descarga capas vectoriales del **GeoServer del IECA** mediante el protocolo WFS 2.0.
 
 ```python
 import andalucia_quickdata as aqd
@@ -75,11 +90,8 @@ hospitales = aqd.get_map('hospitales')
 # Centros docentes solo en Sevilla
 colegios = aqd.get_map('centros_docentes', provincia='Sevilla')
 
-# Parques Naturales, reproyectado al sistema oficial español
+# Parques Naturales reproyectados al sistema oficial español
 parques = aqd.get_map('parques_naturales', crs='EPSG:25830')
-
-# Metadata de una capa (URL WFS incluida)
-aqd.get_layer_info('municipios')
 ```
 
 **Capas disponibles (muestra):**
@@ -92,10 +104,10 @@ aqd.get_layer_info('municipios')
 | `centros_salud` | Centros de atención primaria (puntos) |
 | `centros_docentes` | Colegios e institutos (puntos) |
 | `universidades` | Campus universitarios (puntos) |
-| `centros_fp` | Centros de FP (puntos) |
 | `parques_naturales` | Parques Naturales de Andalucía (polígonos) |
 | `patrimonio` | Bienes de Interés Cultural (puntos) |
 | `carreteras` | Red de carreteras (líneas) |
+| `aeropuertos` | Aeropuertos y aeródromos (puntos) |
 
 > Ver la lista completa con `aqd.list_layers()`.
 
@@ -103,31 +115,47 @@ aqd.get_layer_info('municipios')
 
 ### `stats` — Estadísticas tabulares (SIMA)
 
+Extrae datos de las **fichas HTML municipales del SIMA**:
+
+```
+https://…/sima/ficha.htm?mun=29060   ← Málaga capital
+https://…/sima/ficha.htm?mun=41091   ← Sevilla capital
+```
+
+> ⚠️ **Nota técnica:** los CSV masivos del SIMA (`/sima/datos/*.csv`) fueron retirados en 2024.  
+> La librería raspa las fichas HTML individuales para extraer los datos.  
+> Para una provincia completa (~100 municipios) tarda aproximadamente 20 s.  
+> Los resultados se almacenan en caché automáticamente durante 24 h.
+
 ```python
 # Ver todos los indicadores
 aqd.list_indicators()
 
-# Renta media en todos los municipios de Andalucía
-renta = aqd.get_stats('renta_media')
+# Población total en todos los municipios de Málaga
+poblacion = aqd.get_stats('poblacion_total', provincia='Malaga')
 
-# Tasa de paro en la provincia de Jaén
-paro_jaen = aqd.get_stats('tasa_paro', provincia='Jaen')
+# Paro registrado en Sevilla
+paro = aqd.get_stats('paro_registrado', provincia='Sevilla')
 
-# Número de empresas, filtrando por municipio y año
-empresas = aqd.get_stats('num_empresas', municipio='Málaga', year=2022)
+# Número de empresas, filtrando por municipio
+empresas = aqd.get_stats('num_empresas', municipio='Granada')
 ```
 
 **Indicadores disponibles:**
 
-| Indicador | Descripción |
-|-----------|-------------|
-| `poblacion_total` | Población total (Padrón Municipal) |
-| `renta_media` | Renta neta media por persona (€) |
-| `tasa_paro` | Tasa de paro registrado (%) |
-| `num_empresas` | Número de empresas activas |
-| `num_vehiculos` | Parque de vehículos matriculados |
-| `superficie_km2` | Superficie municipal (km²) |
-| `pib_per_capita` | PIB per cápita (€) |
+| Indicador | Columna resultado | Descripción |
+|-----------|-------------------|-------------|
+| `poblacion_total` | `poblacion_total` | Población total (Padrón 2025) |
+| `superficie_km2` | `superficie_km2` | Extensión superficial (km²) |
+| `num_extranjeros` | `num_extranjeros` | Número de extranjeros residentes |
+| `num_empresas` | `num_empresas` | Total de establecimientos empresariales |
+| `paro_registrado` | `paro_registrado` | Paro registrado (nº de personas) |
+| `renta_media` | `renta_media` | Renta neta media por persona (€) |
+| `centros_primaria` | `centros_primaria` | Centros de Primaria (número) |
+| `centros_salud_n` | `centros_salud_n` | Centros de salud (número) |
+
+> El DataFrame devuelto contiene **todas** las columnas disponibles en la ficha SIMA,
+> no solo el indicador solicitado.
 
 ---
 
@@ -137,43 +165,43 @@ empresas = aqd.get_stats('num_empresas', municipio='Málaga', year=2022)
 # Mapa coroplético interactivo
 m = aqd.plot_choropleth(
     merged,
-    column='tasa_paro',
-    title='Tasa de paro — Sevilla',
-    colormap='Blues',
+    column='paro_registrado',
+    title='Paro registrado — Sevilla',
+    colormap='YlOrRd',
     save_html='mapa_paro_sevilla.html'
 )
 
 # Mapa de puntos (hospitales, colegios…)
 aqd.plot_points(hospitales, popup_col='nombre', color='#e74c3c')
 
-# Gráfico de barras (Top 20 municipios por renta)
-aqd.plot_bar(renta, x='nombre', y='renta_media',
-             title='Municipios con mayor renta en Málaga')
+# Gráfico de barras
+aqd.plot_bar(poblacion, x='nombre', y='poblacion_total',
+             title='Top municipios por población — Málaga')
 
-# Diagrama de dispersión: renta vs paro
-df = renta.merge(paro, on='codigo_ine')
-aqd.plot_scatter(df, x='renta_media', y='tasa_paro',
+# Diagrama de dispersión con línea de tendencia
+merged_stats = poblacion.merge(paro, on='codigo_ine')
+aqd.plot_scatter(merged_stats, x='poblacion_total', y='paro_registrado',
                  label_col='nombre',
-                 title='Relación Renta — Paro en Andalucía')
+                 title='Población vs Paro — Andalucía')
 ```
 
 ---
 
 ### `cache` — Smart Cache
 
-La librería guarda automáticamente los datos descargados en `.aqd_cache/`
-para evitar llamadas repetidas a la red.
+Los datos descargados se guardan automáticamente en `.aqd_cache/` (24 h de validez).
 
 ```python
 # Ver estado del caché
 aqd.cache_info()
-# {'path': '.aqd_cache', 'num_entries': 3, 'size_mb': 12.4}
+# {'path': '.aqd_cache', 'num_entries': 3, 'size_mb': 2.1}
 
 # Limpiar el caché
 aqd.clear_cache()
 
 # Desactivar el caché en una llamada concreta
 mapa = aqd.get_map('municipios', use_cache=False)
+stats = aqd.get_stats('poblacion_total', provincia='Malaga', use_cache=False)
 ```
 
 ---
@@ -186,22 +214,22 @@ import andalucia_quickdata as aqd
 # Datos geográficos
 mapa = aqd.get_map('municipios', provincia='Granada')
 
-# Datos estadísticos
-renta  = aqd.get_stats('renta_media', provincia='Granada')
-paro   = aqd.get_stats('tasa_paro',   provincia='Granada')
+# Datos estadísticos del SIMA
+poblacion = aqd.get_stats('poblacion_total', provincia='Granada')
+paro      = aqd.get_stats('paro_registrado', provincia='Granada')
 
 # Combinar indicadores
-stats_combined = renta.merge(paro, on='codigo_ine', suffixes=('_renta', '_paro'))
+stats = poblacion.merge(paro[['codigo_ine','paro_registrado']], on='codigo_ine')
 
 # Unir con geometría
-geo_stats = aqd.merge_geo_stats(mapa, stats_combined)
+geo_stats = aqd.merge_geo_stats(mapa, stats)
 
 # Visualizar
-aqd.plot_choropleth(geo_stats, column='renta_media',
-                   title='Renta Media — Granada')
-aqd.plot_scatter(stats_combined, x='renta_media', y='tasa_paro',
-                label_col='nombre_renta',
-                title='Renta vs Paro — Municipios de Granada')
+aqd.plot_choropleth(geo_stats, column='poblacion_total',
+                    title='Población — Granada')
+aqd.plot_scatter(stats, x='poblacion_total', y='paro_registrado',
+                 label_col='nombre',
+                 title='Población vs Paro — Municipios de Granada')
 ```
 
 ---
@@ -210,7 +238,7 @@ aqd.plot_scatter(stats_combined, x='renta_media', y='tasa_paro',
 
 ```
 andalucia_quickdata/
-├── pyproject.toml              # Configuración del paquete (PyPI)
+├── pyproject.toml              # Configuración del paquete
 ├── README.md                   # Esta documentación
 ├── LICENSE                     # Licencia MIT
 ├── tests/
@@ -220,13 +248,13 @@ andalucia_quickdata/
 └── src/
     └── andalucia_quickdata/
         ├── __init__.py         # API pública de la librería
-        ├── constants.py        # URLs, capas DERA, códigos INE
-        ├── cache.py            # Smart Cache (GeoPackage + Parquet)
-        ├── geo.py              # Módulo WFS (DERA)
-        ├── stats.py            # Módulo SIMA (estadísticas)
-        ├── viz.py              # Módulo de visualización
+        ├── constants.py        # URLs, capas DERA, indicadores SIMA, códigos INE
+        ├── cache.py            # Smart Cache (GeoPackage + Parquet, 24 h)
+        ├── geo.py              # Módulo WFS — descarga capas DERA
+        ├── stats.py            # Módulo SIMA — scraping fichas HTML municipales
+        ├── viz.py              # Módulo de visualización (Folium + Plotly)
         └── data/
-            ├── municipios_ine.json       # Diccionario INE → nombre
+            ├── municipios_ine.json       # Diccionario INE → nombre (offline)
             └── provincias_metadata.json  # Metadatos provinciales
 ```
 
@@ -234,144 +262,100 @@ andalucia_quickdata/
 
 ## 🧪 Ejecutar los tests
 
-```bash
-# Instalar dependencias de desarrollo
-pip install -e ".[dev]"
-# o con uv (recomendado):
-uv pip install -e ".[dev]"
-
-# Ejecutar todos los tests
-pytest
+```powershell
+# Todos los tests
+uv run pytest
 
 # Con cobertura
-pytest --cov=andalucia_quickdata --cov-report=html
+uv run pytest --cov=andalucia_quickdata --cov-report=term-missing
+
+# Un módulo concreto
+uv run pytest tests/test_geo.py -v
 ```
+
+Los tests usan **mocks** (`unittest.mock`) para no hacer peticiones reales a internet.
 
 ---
 
-## � Desarrollo y prueba local (sin publicar en PyPI)
+## 🛠️ Desarrollo local (sin publicar en PyPI)
 
-Esta sección te explica cómo trabajar con la librería en local sin necesidad de subirla a PyPI.
+### 1. Instalar `uv`
 
-### 1. Clonar el repositorio e instalar `uv`
-
-```bash
-# Instalar uv (gestor de entornos y paquetes ultra-rápido)
-pip install uv
-# o en Windows con PowerShell:
-# powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
+```powershell
+# Windows PowerShell
+powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-### 2. Crear el entorno virtual e instalar el paquete en modo editable
+### 2. Crear entorno e instalar en modo editable
 
-```bash
-# Crear entorno virtual con Python 3.11
-uv venv .venv --python 3.11
+```powershell
+uv venv                        # crea .venv en la raíz del proyecto
+uv pip install -e ".[dev]"     # paquete + dependencias de desarrollo
+uv pip install jupyter ipykernel
 
-# Activar el entorno (Windows PowerShell)
-.\.venv\Scripts\Activate.ps1
-
-# Instalar el paquete en modo editable + dependencias de desarrollo
-uv pip install -e ".[dev]"
+# Registrar kernel de Jupyter
+uv run python -m ipykernel install --user --name andalucia-quickdata --display-name "Python (andalucia-quickdata)"
 ```
 
-> **Modo editable (`-e`)**: cualquier cambio que hagas en `src/` se refleja
-> al instante, sin necesidad de reinstalar.
+### 3. Verificar instalación
 
-### 3. Verificar que todo funciona
+```powershell
+uv run python -c "import andalucia_quickdata as aqd; print(aqd.__version__)"
 
-```bash
-# Comprobar que el paquete importa bien
-python -c "import andalucia_quickdata as aqd; print(aqd.__version__)"
-
-# Listar capas disponibles
-python -c "import andalucia_quickdata as aqd; print(aqd.list_layers())"
-
-# Ejecutar todos los tests
-pytest
-
-# Tests con informe de cobertura HTML (se guarda en htmlcov/)
-pytest --cov=andalucia_quickdata --cov-report=html
+uv run python -c "import andalucia_quickdata as aqd; print(aqd.list_layers())"
 ```
 
-### 4. Instalar desde un directorio local (como si fuera de PyPI)
+### 4. Ciclo de desarrollo diario
 
-Si quieres probar cómo la instalaría un usuario final desde el código fuente:
-
-```bash
-# Sin modo editable — instala una copia "congelada"
-uv pip install ./andalucia_quickdata
-# o con pip estándar:
-pip install ./andalucia_quickdata
+```
+Editas src/andalucia_quickdata/geo.py  (o stats.py, viz.py…)
+        ↓  los cambios se reflejan al instante (modo editable)
+uv run pytest          ← verificas que no rompiste nada
+        ↓
+Shift+Enter en el notebook ← ves el resultado visual inmediato
+        ↓
+git commit + push
 ```
 
-### 5. Instalar desde un archivo `.whl` generado localmente
+### Comandos de referencia
 
-```bash
-# Construir la distribución (wheel + sdist)
-python -m build
-# Se generará en dist/:
-#   dist/andalucia_quickdata-0.1.0-py3-none-any.whl
-#   dist/andalucia_quickdata-0.1.0.tar.gz
-
-# Instalar el wheel como lo haría cualquier usuario
-uv pip install dist/andalucia_quickdata-0.1.0-py3-none-any.whl
-# o:
-pip install dist/andalucia_quickdata-0.1.0-py3-none-any.whl
-```
+| Tarea | Comando |
+|-------|---------|
+| Instalar (primera vez) | `uv pip install -e ".[dev]"` |
+| Activar entorno | `.venv\Scripts\Activate.ps1` |
+| Ejecutar tests | `uv run pytest` |
+| Cobertura de tests | `uv run pytest --cov=andalucia_quickdata` |
+| Ver versión | `uv run python -c "import andalucia_quickdata as aqd; print(aqd.__version__)"` |
 
 ---
 
-## 📤 Publicar en PyPI
+## 📤 Publicar en PyPI (cuando el proyecto esté listo)
 
-### Requisitos previos
-
-1. Cuenta en [https://pypi.org](https://pypi.org) (y/o en [https://test.pypi.org](https://test.pypi.org) para pruebas).
-2. Token de API generado en *Account settings → API tokens*.
-
-### Pasos para publicar
-
-```bash
-# 1. Instalar herramientas de build y publicación
-uv pip install build twine
-
-# 2. Limpiar builds anteriores
-rm -rf dist/ build/ src/*.egg-info
-
-# 3. Construir la distribución
+```powershell
+# 1. Construir la distribución
 python -m build
-# Resultado: dist/andalucia_quickdata-X.Y.Z-py3-none-any.whl
-#             dist/andalucia_quickdata-X.Y.Z.tar.gz
 
-# 4. (Opcional) Validar el paquete antes de subir
+# 2. Verificar el paquete
 twine check dist/*
 
-# 5a. Subir a Test PyPI primero (recomendado para la primera vez)
+# 3. Subir a Test PyPI (prueba previa)
 twine upload --repository testpypi dist/*
-# Instalar desde Test PyPI para verificar:
-pip install --index-url https://test.pypi.org/simple/ andalucia-quickdata
 
-# 5b. Subir a PyPI oficial
+# 4. Subir a PyPI oficial
 twine upload dist/*
-# Te pedirá usuario y token (usa __token__ como usuario y el token como contraseña)
+
+# 5. ¡Instalable por cualquiera!
+pip install andalucia-quickdata
 ```
 
-### Publicar con `uv` directamente
+### Checklist antes de publicar
 
-```bash
-# uv también puede publicar con:
-uv publish dist/*
-```
-
-### Consejos antes de publicar
-
-| Checklist | Detalle |
-|-----------|---------|
-| ✅ Versión actualizada | Edita `version` en `pyproject.toml` |
-| ✅ Tests en verde | `pytest` sin errores |
-| ✅ `twine check dist/*` | Sin advertencias de metadatos |
-| ✅ `CHANGELOG` actualizado | Documenta los cambios |
-| ✅ Tag en git | `git tag v0.1.0 && git push --tags` |
+| | Tarea |
+|-|-------|
+| ✅ | Versión actualizada en `pyproject.toml` |
+| ✅ | Todos los tests en verde (`uv run pytest`) |
+| ✅ | `twine check dist/*` sin advertencias |
+| ✅ | Tag de git: `git tag v0.1.0 && git push --tags` |
 
 ---
 
@@ -387,13 +371,15 @@ uv publish dist/*
 
 ## 📄 Licencia
 
-[MIT](LICENSE) — Desarrollado con ❤️ por estudiantes de la Escuela Digital.
+[MIT](LICENSE)
 
 ---
 
 ## 🙏 Fuentes de datos
 
-- [DERA — Junta de Andalucía](https://www.juntadeandalucia.es/institutodeestadisticaycartografia/DERA/)
-- [SIMA — IECA](https://www.juntadeandalucia.es/institutodeestadisticaycartografia/sima/)
-- [Portal de Datos Abiertos de Andalucía](https://www.juntadeandalucia.es/datosabiertos/)
-- [INE — Instituto Nacional de Estadística](https://www.ine.es/)
+| Fuente | Descripción |
+|--------|-------------|
+| [DERA — Junta de Andalucía](https://www.juntadeandalucia.es/institutodeestadisticaycartografia/DERA/) | Capas vectoriales WFS |
+| [SIMA — IECA](https://www.juntadeandalucia.es/institutodeestadisticaycartografia/sima/) | Fichas estadísticas municipales |
+| [Portal de Datos Abiertos de Andalucía](https://www.juntadeandalucia.es/datosabiertos/) | Open Data de la Junta |
+| [INE — Instituto Nacional de Estadística](https://www.ine.es/) | Códigos INE municipales |

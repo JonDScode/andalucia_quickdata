@@ -14,6 +14,7 @@ Uso básico
 
 from __future__ import annotations
 
+import io
 import logging
 from typing import Optional
 
@@ -97,12 +98,15 @@ def _fetch_wfs(type_name: str,
 
     logger.info("↓ Descargando capa '%s' desde DERA…", type_name)
     try:
-        # geopandas acepta la URL con parámetros via engine pyogrio/fiona
         url_with_params = (
             WFS_BASE_URL + "?"
             + "&".join(f"{k}={v}" for k, v in params.items())
         )
-        gdf = gpd.read_file(url_with_params)
+        # Descargamos el GeoJSON con requests y luego lo leemos desde bytes
+        # para evitar el problema de pyogrio con URLs WFS directas
+        resp = requests.get(url_with_params, timeout=60)
+        resp.raise_for_status()
+        gdf = gpd.read_file(io.BytesIO(resp.content))
     except Exception as exc:
         logger.error("Error al descargar la capa '%s': %s", type_name, exc)
         raise RuntimeError(
